@@ -36,6 +36,17 @@ export async function getLocalWorkoutHistory(userId: string) {
     );
 }
 
+export async function getLastLocalRoutineWorkout(userId: string, routineId: string) {
+    const db = await getDatabase();
+    const result = await db.getFirstAsync<{ completed_at: string | null }>(
+        `SELECT MAX(completed_at) AS completed_at
+         FROM local_workouts WHERE user_id = ? AND routine_id = ?`,
+        userId,
+        routineId
+    );
+    return result?.completed_at ?? null;
+}
+
 export async function getLocalActiveWorkout(userId: string) {
     const db = await getDatabase();
     const row = await db.getFirstAsync<WorkoutRow>(

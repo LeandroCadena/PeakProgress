@@ -1,5 +1,6 @@
 import { GUEST_USER_ID } from "../database/guestAccount";
 import {
+    getLastLocalRoutineWorkout,
     getLocalWorkout,
     getLocalWorkoutHistory,
     readLocalWorkoutSnapshot,
@@ -94,4 +95,27 @@ export async function getWorkoutSummary(sessionId: string, userId: string) {
         totalSets: data.total_sets ?? 0,
         totalVolume: data.total_volume ?? 0,
     };
+}
+
+export async function getLastRoutineWorkout(userId: string, routineId: string) {
+    const local = await getLastLocalRoutineWorkout(userId, routineId);
+    if (userId === GUEST_USER_ID) return local;
+
+    const { data, error } = await supabase
+        .from("workout_sessions")
+        .select("completed_at")
+        .eq("user_id", userId)
+        .eq("routine_id", routineId)
+        .is("discarded_at", null)
+        .not("completed_at", "is", null)
+        .order("completed_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (error) {
+        if (local) return local;
+        throw error;
+    }
+    const remote = data?.completed_at;
+    return remote && (!local || Date.parse(remote) > Date.parse(local)) ? remote : local;
 }

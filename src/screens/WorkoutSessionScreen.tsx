@@ -11,6 +11,7 @@ import AppDialog from "../components/common/AppDialog";
 import EmptyStateCard from "../components/common/EmptyStateCard";
 import LoadingCard from "../components/common/LoadingCard";
 import ScreenContainer from "../components/common/ScreenContainer";
+import RoutineOverview from "../components/routine/RoutineOverview";
 import RestTimeEditor from "../components/workout/RestTimeEditor";
 import RestTimerCard from "../components/workout/RestTimerCard";
 import WorkoutExerciseCard from "../components/workout/WorkoutExerciseCard";
@@ -42,6 +43,7 @@ export default function WorkoutSessionScreen({ navigation }: any) {
         savedSets,
         timer,
         lastTimerDuration,
+        restEndAt,
         restartLastTimer,
         useGlobalTimers,
         globalSetRestSeconds,
@@ -162,6 +164,7 @@ export default function WorkoutSessionScreen({ navigation }: any) {
             <DraggableFlatList
                 data={sessionExercises}
                 keyExtractor={(item) => item.id}
+                keyboardShouldPersistTaps="always"
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.list}
                 activationDistance={24}
@@ -174,6 +177,15 @@ export default function WorkoutSessionScreen({ navigation }: any) {
                 onDragBegin={() => {
                     setOpenExerciseMenuId(null);
                 }}
+                ListHeaderComponent={
+                    !isInitializingSession && !initializationError ? (
+                        <RoutineOverview
+                            routineId={routineId}
+                            exerciseIds={sessionExercises.map((exercise) => exercise.exercise_id)}
+                            useSavedCover
+                        />
+                    ) : null
+                }
                 ListEmptyComponent={
                     isInitializingSession ? (
                         <LoadingCard />
@@ -294,6 +306,7 @@ export default function WorkoutSessionScreen({ navigation }: any) {
                     <RestTimerCard
                         timer={timer}
                         lastTimerDuration={lastTimerDuration}
+                        restEndAt={restEndAt}
                         onRestart={restartLastTimer}
                     />
                 </View>

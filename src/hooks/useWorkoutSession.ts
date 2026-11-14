@@ -680,6 +680,7 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
         reorderSessionExercises,
 
         lastTimerDuration,
+        restEndAt,
         restartLastTimer,
         useGlobalTimers,
         globalSetRestSeconds: activeGlobalTimers?.global_set_rest_seconds ?? 90,

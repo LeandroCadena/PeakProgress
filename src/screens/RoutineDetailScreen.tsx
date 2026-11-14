@@ -19,6 +19,7 @@ import LoadingCard from "../components/common/LoadingCard";
 import ScreenContainer from "../components/common/ScreenContainer";
 import RoutineCoverPicker from "../components/routine/RoutineCoverPicker";
 import RoutineExerciseCard from "../components/routine/RoutineExerciseCard";
+import RoutineOverview from "../components/routine/RoutineOverview";
 import ActiveWorkoutModal from "../components/workout/ActiveWorkoutModal";
 import RestTimeEditor from "../components/workout/RestTimeEditor";
 import { useRoutineDetail } from "../hooks/useRoutineDetail";
@@ -371,7 +372,7 @@ export default function RoutineDetailScreen() {
                 keyExtractor={(item) => item.id}
                 renderItem={renderExercise}
                 showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
+                keyboardShouldPersistTaps="always"
                 contentContainerStyle={styles.list}
                 activationDistance={24}
                 onDragEnd={({ data }) => {
@@ -379,6 +380,15 @@ export default function RoutineDetailScreen() {
                 }}
                 onScrollBeginDrag={closeOpenMenus}
                 onDragBegin={closeOpenMenus}
+                ListHeaderComponent={
+                    !isLoadingRoutine ? (
+                        <RoutineOverview
+                            routineId={routineId}
+                            exerciseIds={routineExercises.map((exercise) => exercise.exercise_id)}
+                            cover={cover}
+                        />
+                    ) : null
+                }
                 ListEmptyComponent={
                     isLoadingRoutine ? (
                         <LoadingCard />

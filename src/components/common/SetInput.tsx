@@ -1,40 +1,24 @@
-import { useRef, useState } from "react";
-import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from "react-native";
+import { useRef } from "react";
+import { StyleSheet, TextInput, type TextInputProps, View } from "react-native";
+import { Pressable } from "react-native-gesture-handler";
 
 import AppInput from "./AppInput";
 
 type Props = TextInputProps & { disabled?: boolean };
 
-export default function SetInput({ style, disabled, onBlur, onFocus, ...props }: Props) {
+export default function SetInput({ style, disabled, ...props }: Props) {
     const input = useRef<TextInput>(null);
-    const [focused, setFocused] = useState(false);
 
     return (
         <View style={[styles.container, style]}>
-            <View pointerEvents={focused && !disabled ? "auto" : "none"} style={styles.container}>
-                <AppInput
-                    {...props}
-                    ref={input}
-                    disabled={disabled}
-                    accessible={focused}
-                    importantForAccessibility={focused ? "auto" : "no"}
-                    style={styles.input}
-                    onFocus={(event) => {
-                        setFocused(true);
-                        onFocus?.(event);
-                    }}
-                    onBlur={(event) => {
-                        setFocused(false);
-                        onBlur?.(event);
-                    }}
-                />
+            <View pointerEvents="none" style={styles.container}>
+                <AppInput {...props} ref={input} disabled={disabled} style={styles.input} />
             </View>
-            {!focused && !disabled && (
+            {!disabled && (
                 <Pressable
                     style={StyleSheet.absoluteFill}
-                    accessibilityRole="button"
-                    accessibilityLabel={props.accessibilityLabel}
-                    accessibilityValue={{ text: props.value }}
+                    accessible={false}
+                    focusable={false}
                     onPress={() => input.current?.focus()}
                 />
             )}

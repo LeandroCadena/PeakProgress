@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { useLanguage } from "../../i18n/LanguageProvider";
-import { componentStyles, spacing, typography, useAppTheme, createThemedStyles } from "../../theme";
+import { useAppTheme } from "../../theme";
 import { RoutineExerciseSet } from "../../types/routine";
 import {
     displayZeroAsEmpty,
@@ -10,6 +10,7 @@ import {
     sanitizeWeightInput,
 } from "../../utils/numberInput";
 import SetInput from "../common/SetInput";
+import { getSetRowStyles } from "../common/setRowStyles";
 import SwipeableCard from "../common/SwipeableCard";
 
 type Props = {
@@ -31,7 +32,7 @@ export default function RoutineExerciseSetRow({
 }: Props) {
     const { t } = useLanguage();
     const { colors } = useAppTheme();
-    const styles = getStyles(colors);
+    const rowStyles = getSetRowStyles(colors);
     const [weightValue, setWeightValue] = useState(displayZeroAsEmpty(set.weight));
 
     const [repsValue, setRepsValue] = useState(displayZeroAsEmpty(set.reps));
@@ -60,11 +61,11 @@ export default function RoutineExerciseSetRow({
 
     return (
         <SwipeableCard compact enabled={!isTemporarySet} onActionPress={onDelete}>
-            <View style={styles.row}>
-                <Text style={styles.setNumber}>{displaySetNumber}</Text>
+            <View style={rowStyles.row}>
+                <Text style={rowStyles.setNumber}>{displaySetNumber}</Text>
 
                 <SetInput
-                    style={styles.setRow}
+                    style={rowStyles.setRow}
                     value={weightValue}
                     accessibilityLabel={t("weight")}
                     keyboardType="decimal-pad"
@@ -73,42 +74,17 @@ export default function RoutineExerciseSetRow({
                     onEndEditing={() => onUpdate("weight", weightValue)}
                 />
 
-                <View style={styles.repsContainer}>
-                    <SetInput
-                        style={styles.setRow}
-                        value={repsValue}
-                        accessibilityLabel={t("reps")}
-                        keyboardType="number-pad"
-                        selectTextOnFocus
-                        onChangeText={handleRepsChange}
-                        onEndEditing={() => onUpdate("reps", repsValue)}
-                    />
-                </View>
+                <SetInput
+                    style={rowStyles.setRow}
+                    value={repsValue}
+                    accessibilityLabel={t("reps")}
+                    keyboardType="number-pad"
+                    selectTextOnFocus
+                    onChangeText={handleRepsChange}
+                    onEndEditing={() => onUpdate("reps", repsValue)}
+                />
+                <View style={rowStyles.completionSlot} />
             </View>
         </SwipeableCard>
     );
 }
-
-const getStyles = createThemedStyles((colors) => ({
-    row: {
-        width: "100%",
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing.xs,
-    },
-    setNumber: {
-        width: componentStyles.setNumberWidth,
-        color: colors.textSecondary,
-        fontWeight: typography.weightBold,
-    },
-    setRow: {
-        flex: 1,
-        height: 36,
-        width: 80,
-        paddingVertical: 0,
-    },
-    repsContainer: {
-        flex: 1,
-        marginRight: spacing.md,
-    },
-}));
