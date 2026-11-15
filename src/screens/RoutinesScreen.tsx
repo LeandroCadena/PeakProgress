@@ -7,6 +7,7 @@ import AppInput from "../components/common/AppInput";
 import EmptyStateCard from "../components/common/EmptyStateCard";
 import ScreenContainer from "../components/common/ScreenContainer";
 import RoutineCard from "../components/routine/RoutineCard";
+import RoutineCoverPicker from "../components/routine/RoutineCoverPicker";
 import ActiveWorkoutBanner from "../components/workout/ActiveWorkoutBanner";
 import ActiveWorkoutModal from "../components/workout/ActiveWorkoutModal";
 import { useAuth } from "../context/AuthContext";
@@ -26,6 +27,7 @@ import { useWorkoutSessionStore } from "../store/workoutSessionStore";
 import { subscribeToRoutineChanges } from "../sync/routineEvents";
 import { spacing, useAppTheme } from "../theme";
 import { Routine } from "../types/routine";
+import type { RoutineCover } from "../types/routineCover";
 
 export default function RoutinesScreen({ navigation }: any) {
     const { t } = useLanguage();
@@ -40,6 +42,9 @@ export default function RoutinesScreen({ navigation }: any) {
 
     const [routines, setRoutines] = useState<Routine[]>([]);
     const [name, setName] = useState("");
+    const [creating, setCreating] = useState(false);
+    const [showCreate, setShowCreate] = useState(false);
+    const [cover, setCover] = useState<RoutineCover>("fullBody");
 
     const [activeWorkoutModalVisible, setActiveWorkoutModalVisible] = useState(false);
     const [activeWorkout, setActiveWorkout] = useState<any>(null);
@@ -122,27 +127,24 @@ export default function RoutinesScreen({ navigation }: any) {
             return;
         }
 
-        if (!name.trim()) {
-            showToast({
-                type: "error",
-                message: t("routineNameRequired"),
-            });
-            return;
-        }
-
+        if (!name.trim() || creating) return;
+        setCreating(true);
         try {
-            await createRoutineService({
+            const routineName = name.trim();
+            const routineId = await createRoutineService({
                 userId: user.id,
-                name,
+                name: routineName,
+                cover,
             });
-
-            setName("");
-            await fetchRoutines();
+            setShowCreate(false);
+            navigation.navigate("RoutineDetail", { routineId, routineName });
         } catch (error: any) {
             showToast({
                 type: "error",
                 message: error instanceof Error ? error.message : t("createRoutineError"),
             });
+        } finally {
+            setCreating(false);
         }
     }
 
@@ -290,20 +292,15 @@ export default function RoutinesScreen({ navigation }: any) {
                             />
                         ) : null}
 
-                        <AppInput
-                            value={name}
-                            onChangeText={setName}
-                            placeholder={t("routineName")}
-                            autoCapitalize="sentences"
-                            returnKeyType="done"
-                            style={styles.nameInput}
-                        />
-
                         <AppButton
                             style={styles.startButton}
                             title={t("createRoutine")}
                             variant="primary"
-                            onPress={createRoutine}
+                            onPress={() => {
+                                setName("");
+                                setCover("fullBody");
+                                setShowCreate(true);
+                            }}
                         />
                     </>
                 }
@@ -337,6 +334,32 @@ export default function RoutinesScreen({ navigation }: any) {
                     ) : null
                 }
             />
+            <RoutineCoverPicker
+                visible={showCreate}
+                cover={cover}
+                onSelect={setCover}
+                onClose={() => {
+                    if (!creating) setShowCreate(false);
+                }}
+                title={t("createRoutine")}
+                footer={
+                    <AppButton
+                        title={t("createRoutine")}
+                        disabled={creating || !name.trim()}
+                        onPress={createRoutine}
+                    />
+                }
+            >
+                <AppInput
+                    value={name}
+                    onChangeText={setName}
+                    placeholder={t("routineName")}
+                    accessibilityLabel={t("routineName")}
+                    autoCapitalize="sentences"
+                    maxLength={100}
+                    editable={!creating}
+                />
+            </RoutineCoverPicker>
         </ScreenContainer>
     );
 }
@@ -344,9 +367,6 @@ export default function RoutinesScreen({ navigation }: any) {
 const styles = StyleSheet.create({
     listContent: {
         gap: spacing.md,
-    },
-    nameInput: {
-        marginBottom: spacing.sm,
     },
     startButton: {
         marginBottom: spacing.sm,

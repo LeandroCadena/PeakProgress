@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const [projectUrl, bucket = 'exercise-media'] = process.argv.slice(2);
 if (!projectUrl) throw new Error('Usage: node supabase/scripts/generate-catalog-import.mjs https://<project>.supabase.co [bucket]');

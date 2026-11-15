@@ -251,3 +251,15 @@ Guest workouts and other guest data are stored on the device. On sign-in, the ap
 
 The Google button appears on configured Android builds. Guest mode and the
 existing email flow remain available during internal testing.
+
+### Exercise media variants
+
+The catalog supports two static WebP images and one GIF per model. The existing
+`image_url` and `animation_url` are the male primary image and GIF.
+Use `male_alternate_image_url` for the second male image, and
+`female_image_url`, `female_alternate_image_url` and `female_animation_url`
+for the female media. Upload files to the exercise-media bucket and set the
+actual URLs on the corresponding exercise row. Catalog synchronization
+distributes these changes. Until female media is available for an exercise,
+its existing media is used. Bodyweight Squat bundles a pilot set of both models
+for offline testing, with two key poses shown as a GIF.

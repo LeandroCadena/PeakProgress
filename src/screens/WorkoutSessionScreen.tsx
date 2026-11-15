@@ -15,6 +15,7 @@ import RoutineOverview from "../components/routine/RoutineOverview";
 import RestTimeEditor from "../components/workout/RestTimeEditor";
 import RestTimerCard from "../components/workout/RestTimerCard";
 import WorkoutExerciseCard from "../components/workout/WorkoutExerciseCard";
+import { useResetPersonalRecord } from "../hooks/useResetPersonalRecord";
 import { useWorkoutSession } from "../hooks/useWorkoutSession";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { spacing, useAppTheme, createThemedStyles } from "../theme";
@@ -27,6 +28,7 @@ type WorkoutDialogState =
 
 export default function WorkoutSessionScreen({ navigation }: any) {
     const { t } = useLanguage();
+    const { requestReset, resetDialog } = useResetPersonalRecord();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
     const route = useRoute<RouteProp<WorkoutSessionRouteParams, "WorkoutSession">>();
@@ -237,6 +239,14 @@ export default function WorkoutSessionScreen({ navigation }: any) {
                                 deleteSet={deleteSet}
                                 addEmptySet={addEmptySet}
                                 onDeleteExercise={() => handleDeleteExercise(item.id)}
+                                onResetRecord={
+                                    item.exercise_id
+                                        ? () => {
+                                              setOpenExerciseMenuId(null);
+                                              requestReset(item.exercise_id);
+                                          }
+                                        : undefined
+                                }
                                 onMoreInfo={
                                     item.exercise_id
                                         ? () => {
@@ -334,6 +344,7 @@ export default function WorkoutSessionScreen({ navigation }: any) {
                     setDialogError(null);
                 }}
             />
+            <AppDialog {...resetDialog} />
         </ScreenContainer>
     );
 }

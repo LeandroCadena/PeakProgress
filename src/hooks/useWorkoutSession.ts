@@ -377,6 +377,7 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
                 reps,
                 is_completed: nextCompletedValue,
                 is_pr: nextCompletedValue ? isPersonalRecord : false,
+                record_at: nextCompletedValue ? new Date().toISOString() : undefined,
             },
         });
 

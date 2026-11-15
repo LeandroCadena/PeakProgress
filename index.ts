@@ -1,8 +1,8 @@
 import { registerRootComponent } from "expo";
 import { createElement, type ComponentType } from "react";
 
-import { getDeviceLanguage } from "./src/i18n/deviceLanguage";
 import StartupScreen from "./src/components/common/StartupScreen";
+import { getDeviceLanguage } from "./src/i18n/deviceLanguage";
 
 const hasSupabaseConfig = Boolean(
     process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
@@ -19,6 +19,7 @@ function MissingConfiguration() {
 }
 
 // Load the app only after checking the configuration its modules require.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Config must be checked before App loads.
 const Root: ComponentType = hasSupabaseConfig ? require("./App").default : MissingConfiguration;
 
 registerRootComponent(Root);

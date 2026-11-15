@@ -58,7 +58,10 @@ export async function getLocalExercisesByFilter(params: {
             e.name_es,
             e.equipment,
             e.difficulty,
-            e.image_url
+            e.image_url,
+            e.male_alternate_image_url,
+            e.female_image_url,
+            e.female_alternate_image_url
         FROM catalog_exercises e
         WHERE e.is_active = 1
     `;
@@ -193,6 +196,10 @@ export async function applyCatalogChanges(changes: CatalogChange[]): Promise<voi
                         "difficulty",
                         "image_url",
                         "animation_url",
+                        "male_alternate_image_url",
+                        "female_image_url",
+                        "female_alternate_image_url",
+                        "female_animation_url",
                         "is_active",
                         "created_at",
                     ],

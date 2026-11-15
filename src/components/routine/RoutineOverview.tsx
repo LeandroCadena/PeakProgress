@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
 import { useAuth } from "../../context/AuthContext";
+import { useBodyProfile } from "../../context/BodyProfileContext";
 import { getLocalRoutine } from "../../database/repositories/routineRepository";
 import { localizedCatalogLabel } from "../../i18n/exerciseText";
 import { useLanguage } from "../../i18n/LanguageProvider";
@@ -13,7 +14,7 @@ import { createThemedStyles, spacing, useAppTheme } from "../../theme";
 import type { RoutineCover } from "../../types/routineCover";
 import Card from "../common/Card";
 
-import { routineCoverImages } from "./routineCoverImages";
+import { getRoutineCoverImage } from "./routineCoverImages";
 
 type Props = {
     routineId: string;
@@ -26,6 +27,7 @@ export default function RoutineOverview({ routineId, exerciseIds, cover, useSave
     const { user } = useAuth();
     const userId = user?.id;
     const { t, language, locale } = useLanguage();
+    const { modelGender } = useBodyProfile();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
     const [collapsed, setCollapsed] = useState(false);
@@ -106,9 +108,10 @@ export default function RoutineOverview({ routineId, exerciseIds, cover, useSave
             {!collapsed && (
                 <View style={styles.details}>
                     <Image
-                        source={
-                            routineCoverImages[(useSavedCover ? savedCover : cover) ?? "fullBody"]
-                        }
+                        source={getRoutineCoverImage(
+                            useSavedCover ? savedCover : cover,
+                            modelGender
+                        )}
                         style={styles.cover}
                     />
                     <View style={styles.metadata}>

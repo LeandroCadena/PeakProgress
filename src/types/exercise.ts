@@ -11,6 +11,10 @@ export type Exercise = {
     difficulty: string | null;
     image_url?: string | null;
     animation_url?: string | null;
+    male_alternate_image_url?: string | null;
+    female_image_url?: string | null;
+    female_alternate_image_url?: string | null;
+    female_animation_url?: string | null;
     description?: string | null;
     instructions?: string | null;
     tips?: string | null;

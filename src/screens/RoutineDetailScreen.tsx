@@ -22,6 +22,7 @@ import RoutineExerciseCard from "../components/routine/RoutineExerciseCard";
 import RoutineOverview from "../components/routine/RoutineOverview";
 import ActiveWorkoutModal from "../components/workout/ActiveWorkoutModal";
 import RestTimeEditor from "../components/workout/RestTimeEditor";
+import { useResetPersonalRecord } from "../hooks/useResetPersonalRecord";
 import { useRoutineDetail } from "../hooks/useRoutineDetail";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { spacing, useAppTheme, createThemedStyles } from "../theme";
@@ -43,6 +44,7 @@ type DialogState =
 
 export default function RoutineDetailScreen() {
     const { t } = useLanguage();
+    const { requestReset, resetDialog } = useResetPersonalRecord();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
     const navigation = useNavigation<any>();
@@ -261,6 +263,14 @@ export default function RoutineDetailScreen() {
                     updateLocalTemplateSetValue={updateLocalTemplateSetValue}
                     onUpdateSetRest={updateSetRest}
                     onDelete={() => handleDeleteExercise(item.id)}
+                    onResetRecord={
+                        item.exercise_id
+                            ? () => {
+                                  setOpenExerciseMenuId(null);
+                                  requestReset(item.exercise_id);
+                              }
+                            : undefined
+                    }
                     onMoreInfo={
                         item.exercise_id
                             ? () => {
@@ -481,6 +491,7 @@ export default function RoutineDetailScreen() {
                     setShowCoverPicker(false);
                 }}
             />
+            <AppDialog {...resetDialog} />
         </ScreenContainer>
     );
 }

@@ -7,6 +7,7 @@ import {
 } from "../database/repositories/routineRepository";
 import type { RoutineEditorSnapshot } from "../store/routineEditorStore";
 import { Routine, RoutineExercise, RoutineExerciseSet } from "../types/routine";
+import type { RoutineCover } from "../types/routineCover";
 
 import { supabase } from "./supabase";
 
@@ -21,7 +22,11 @@ export async function getRoutines(): Promise<Routine[]> {
     return data ?? [];
 }
 
-export async function createRoutine(params: { userId: string; name: string }): Promise<string> {
+export async function createRoutine(params: {
+    userId: string;
+    name: string;
+    cover?: RoutineCover;
+}): Promise<string> {
     const name = params.name.trim();
 
     if (!params.userId.trim()) {
@@ -38,6 +43,7 @@ export async function createRoutine(params: { userId: string; name: string }): P
     const snapshot: RoutineEditorSnapshot = {
         routineId,
         name,
+        ...(params.cover ? { cover: params.cover } : {}),
         exercises: [],
         setsByExerciseId: {},
     };

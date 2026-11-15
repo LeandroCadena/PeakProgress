@@ -19,10 +19,14 @@ import {
     saveLocalRoutine,
 } from "../../src/database/repositories/routineRepository";
 import { getExercisesByFilter } from "../../src/services/exerciseService";
+import { getUserExerciseRecords, resetPersonalRecord } from "../../src/services/progressService";
 import { createTestDatabase } from "../catalog/helpers/nodeSqliteAdapter";
 
 jest.mock("../../src/database/database", () => ({ getDatabase: jest.fn() }));
-jest.mock("expo-crypto", () => ({ randomUUID: () => require("node:crypto").randomUUID() }));
+jest.mock("../../src/services/supabase", () => ({ supabase: {} }));
+jest.mock("expo-crypto", () => ({
+    randomUUID: () => jest.requireActual<typeof import("node:crypto")>("node:crypto").randomUUID(),
+}));
 
 it("opens a fresh database, uses the offline catalog and retains guest workouts on sign-in", async () => {
     const db = createTestDatabase();
@@ -87,6 +91,11 @@ it("opens a fresh database, uses the offline catalog and retains guest workouts 
             totalSets: 1,
             totalVolume: 200,
         });
+
+        expect((await getUserExerciseRecords(GUEST_USER_ID))[exercise.id]?.bestVolume).toBe(200);
+        await resetPersonalRecord(GUEST_USER_ID, exercise.id);
+        expect((await getUserExerciseRecords(GUEST_USER_ID))[exercise.id]).toBeUndefined();
+        expect(await getLocalWorkoutHistory(GUEST_USER_ID)).toHaveLength(1);
 
         await updateLocalPreference("account", "weight", () => [{ id: "old" }]);
         await updateLocalPreference(GUEST_USER_ID, "weight", () => [{ id: "guest" }]);

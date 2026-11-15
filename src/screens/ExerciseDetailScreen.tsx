@@ -1,11 +1,14 @@
 import { RouteProp, useRoute } from "@react-navigation/native";
+import { Image as AnimatedImage } from "expo-image";
 import { useCallback, useEffect, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
 
 import Card from "../components/common/Card";
 import EmptyStateCard from "../components/common/EmptyStateCard";
 import LoadingCard from "../components/common/LoadingCard";
 import ScreenContainer from "../components/common/ScreenContainer";
+import { getExerciseMediaAssets } from "../components/exercise/exerciseMediaAssets";
+import { useBodyProfile } from "../context/BodyProfileContext";
 import { localizedExerciseText, localizedCatalogLabel } from "../i18n/exerciseText";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { getExerciseDetail } from "../services/exerciseService";
@@ -18,6 +21,7 @@ type RouteParams = {
 };
 
 export default function ExerciseDetailScreen() {
+    const { modelGender } = useBodyProfile();
     const { language, t } = useLanguage();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
@@ -75,6 +79,7 @@ export default function ExerciseDetailScreen() {
             .filter(Boolean)
             .join(", ") || t("noMusclesListed");
 
+    const { images, animation } = getExerciseMediaAssets(exercise, modelGender);
     const name = localizedExerciseText(exercise, "name", language);
     const description = localizedExerciseText(exercise, "description", language);
     const instructions = localizedExerciseText(exercise, "instructions", language);
@@ -82,8 +87,18 @@ export default function ExerciseDetailScreen() {
 
     return (
         <ScreenContainer scroll>
-            {exercise.image_url ? (
-                <Image source={{ uri: exercise.image_url }} style={styles.image} />
+            {images.length === 1 ? (
+                <Image source={images[0]} style={styles.image} />
+            ) : images.length > 1 ? (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator
+                    contentContainerStyle={{ gap: spacing.sm }}
+                >
+                    {images.map((source, index) => (
+                        <Image key={index} source={source} style={[styles.image, { width: 240 }]} />
+                    ))}
+                </ScrollView>
             ) : (
                 <View style={styles.imagePlaceholder}>
                     <Text style={styles.placeholderText}>{t("noExerciseImage")}</Text>
@@ -123,10 +138,14 @@ export default function ExerciseDetailScreen() {
                 </Card>
             ) : null}
 
-            {exercise.animation_url ? (
+            {animation ? (
                 <Card style={styles.infoCard}>
                     <Text style={sharedStyles.screenTitle}>{t("execution")}</Text>
-                    <Image source={{ uri: exercise.animation_url }} style={styles.animation} />
+                    <AnimatedImage
+                        source={animation}
+                        style={styles.animation}
+                        contentFit="contain"
+                    />
                 </Card>
             ) : null}
         </ScreenContainer>

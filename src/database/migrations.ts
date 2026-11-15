@@ -1,6 +1,6 @@
 import type * as SQLite from "expo-sqlite";
 
-export const DATABASE_VERSION = 13;
+export const DATABASE_VERSION = 14;
 
 export async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
     await db.execAsync("PRAGMA foreign_keys = ON;");
@@ -398,6 +398,15 @@ export async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
 
         if (currentVersion < 13) {
             await tx.execAsync("ALTER TABLE local_routines ADD COLUMN cover_key TEXT;");
+        }
+
+        if (currentVersion < 14) {
+            await tx.execAsync(`
+                ALTER TABLE catalog_exercises ADD COLUMN male_alternate_image_url TEXT;
+                ALTER TABLE catalog_exercises ADD COLUMN female_image_url TEXT;
+                ALTER TABLE catalog_exercises ADD COLUMN female_alternate_image_url TEXT;
+                ALTER TABLE catalog_exercises ADD COLUMN female_animation_url TEXT;
+            `);
         }
 
         await tx.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);

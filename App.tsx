@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { AuthProvider } from "./src/context/AuthContext";
+import { BodyProfileProvider } from "./src/context/BodyProfileContext";
 import { ToastProvider } from "./src/context/ToastContext";
 import { DatabaseProvider } from "./src/database/DatabaseProvider";
 import { LanguageProvider } from "./src/i18n/LanguageProvider";
@@ -31,10 +32,12 @@ export default function App() {
                 <ThemeProvider>
                     <DatabaseProvider>
                         <AuthProvider>
-                            <ToastProvider>
-                                <SyncCoordinator />
-                                <AppNavigator />
-                            </ToastProvider>
+                            <BodyProfileProvider>
+                                <ToastProvider>
+                                    <SyncCoordinator />
+                                    <AppNavigator />
+                                </ToastProvider>
+                            </BodyProfileProvider>
                         </AuthProvider>
                     </DatabaseProvider>
                 </ThemeProvider>

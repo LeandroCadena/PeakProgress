@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { useExerciseCover } from "../../hooks/useExerciseCover";
 import { localizedExerciseName } from "../../i18n/exerciseText";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { componentStyles, spacing, typography, useAppTheme, createThemedStyles } from "../../theme";
@@ -17,6 +18,7 @@ import RoutineExerciseSetRow from "./RoutineExerciseSetRow";
 type Props = {
     item: RoutineExercise;
     onDelete: () => void;
+    onResetRecord?: () => void;
     onMoreInfo?: () => void;
     onDrag: () => void;
     isDragging: boolean;
@@ -39,6 +41,7 @@ export default function RoutineExerciseCard({
     item,
     onDelete,
     onMoreInfo,
+    onResetRecord,
     onDrag,
     isDragging,
     sets,
@@ -50,6 +53,7 @@ export default function RoutineExerciseCard({
     isActionsMenuOpen,
     onActionsMenuOpenChange,
 }: Props) {
+    const exerciseCover = useExerciseCover(item.exercise_id, item.exercise?.image_url);
     const { language, t } = useLanguage();
     const { colors } = useAppTheme();
     const styles = getStyles(colors);
@@ -67,7 +71,7 @@ export default function RoutineExerciseCard({
                 delayLongPress={250}
             >
                 <ExerciseCardHeader
-                    imageUrl={item.exercise?.image_url}
+                    imageUrl={exerciseCover}
                     title={localizedExerciseName(
                         item.exercise_id,
                         item.exercise?.name ?? t("exercise"),
@@ -87,6 +91,16 @@ export default function RoutineExerciseCard({
                                                   label: t("moreInfo"),
                                                   icon: "information-circle-outline" as const,
                                                   onPress: onMoreInfo,
+                                              },
+                                          ]
+                                        : []),
+                                    ...(onResetRecord
+                                        ? [
+                                              {
+                                                  key: "resetRecord",
+                                                  label: t("resetPersonalRecord"),
+                                                  icon: "refresh-outline" as const,
+                                                  onPress: onResetRecord,
                                               },
                                           ]
                                         : []),

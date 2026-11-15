@@ -8,6 +8,8 @@ export const routineCovers = [
     "fullBody",
     "chestTriceps",
     "backTriceps",
+    "chestBiceps",
+    "legsShoulders",
 ] as const;
 
 export type RoutineCover = (typeof routineCovers)[number];

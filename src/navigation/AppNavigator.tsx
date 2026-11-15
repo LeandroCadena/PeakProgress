@@ -5,6 +5,7 @@ import { StatusBar } from "react-native";
 import StartupScreen from "../components/common/StartupScreen";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../i18n/LanguageProvider";
+import BodyProfileScreen from "../screens/BodyProfileScreen";
 import ExerciseDetailScreen from "../screens/ExerciseDetailScreen";
 import ExercisePickerScreen from "../screens/ExercisePickerScreen";
 import ExerciseProgressScreen from "../screens/ExerciseProgressScreen";
@@ -32,6 +33,7 @@ type RootStackParamList = {
         sessionId: string;
         routineName: string;
     };
+    BodyProfile: undefined;
     PersonalInformation: {
         sessionId: string;
         routineName: string;
@@ -114,6 +116,7 @@ export default function AppNavigator() {
                 <Stack.Screen name="Main" component={MainTabs} />
                 <Stack.Screen name="History" component={HistoryScreen} />
                 <Stack.Screen name="Settings" component={SettingsScreen} />
+                <Stack.Screen name="BodyProfile" component={BodyProfileScreen} />
                 <Stack.Screen name="PersonalInformation" component={PersonalInformationScreen} />
                 <Stack.Screen name="RoutineDetail" component={RoutineDetailScreen} />
                 <Stack.Screen name="WorkoutSession" component={WorkoutSessionScreen} />

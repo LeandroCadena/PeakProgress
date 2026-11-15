@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, View, Image, Pressable } from "react-native";
 
+import { useBodyProfile } from "../../context/BodyProfileContext";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { componentStyles, spacing, typography, useAppTheme, createThemedStyles } from "../../theme";
 import type { RoutineCover } from "../../types/routineCover";
 import Card from "../common/Card";
 
-import { defaultRoutineCover, routineCoverImages } from "./routineCoverImages";
+import { getRoutineCoverImage } from "./routineCoverImages";
 
 type Props = {
     cover?: RoutineCover;
@@ -28,6 +29,7 @@ export default function RoutineCard({
     cover,
 }: Props) {
     const { t } = useLanguage();
+    const { modelGender } = useBodyProfile();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
     return (
@@ -36,10 +38,10 @@ export default function RoutineCard({
                 <Image
                     source={
                         cover
-                            ? routineCoverImages[cover]
+                            ? getRoutineCoverImage(cover, modelGender)
                             : imageUrl
                               ? { uri: imageUrl }
-                              : defaultRoutineCover
+                              : getRoutineCoverImage(undefined, modelGender)
                     }
                     style={styles.routineImage}
                 />

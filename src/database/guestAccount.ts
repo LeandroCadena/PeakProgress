@@ -33,6 +33,18 @@ export async function attachGuestData(userId: string) {
                          SELECT value FROM json_each(local_user_preferences.value)
                      ) AS log
                  )
+                 WHEN excluded.kind = 'recordResets' THEN (
+                     SELECT json_group_object(exercise_id, reset_at)
+                     FROM (
+                         SELECT key AS exercise_id, MAX(value) AS reset_at
+                         FROM (
+                             SELECT key, value FROM json_each(excluded.value)
+                             UNION ALL
+                             SELECT key, value FROM json_each(local_user_preferences.value)
+                         )
+                         GROUP BY key
+                     )
+                 )
                  ELSE excluded.value
              END`,
             userId,

@@ -1,4 +1,8 @@
 import { GUEST_USER_ID } from "../database/guestAccount";
+import {
+    getLocalPreference,
+    updateLocalPreference,
+} from "../database/repositories/localPreferencesRepository";
 import { getLocalWorkoutEntries } from "../database/repositories/localWorkoutRepository";
 import type { ExerciseProgress, ExerciseRecordsById, UserExerciseRecord } from "../types/progress";
 
@@ -6,8 +10,11 @@ import { supabase } from "./supabase";
 
 async function getLocalRecords(userId: string) {
     const records = new Map<string, ExerciseProgress & { bestSetId: string }>();
+    const resets = await getLocalPreference<Record<string, string>>(userId, "recordResets");
     for (const set of await getLocalWorkoutEntries(userId)) {
         if (!set.exercise_id) continue;
+        const cutoff = resets?.[set.exercise_id];
+        if (cutoff && (set.record_at ?? set.created_at) <= cutoff) continue;
         const volume = set.weight * set.reps;
         if ((records.get(set.exercise_id)?.bestVolume ?? -1) >= volume) continue;
         records.set(set.exercise_id, {
@@ -152,4 +159,20 @@ export async function getUserExerciseRecords(userId: string): Promise<ExerciseRe
             local
         ).map((record) => [record.exerciseId, record])
     );
+}
+
+export async function resetPersonalRecord(userId: string, exerciseId: string) {
+    const cutoff = new Date().toISOString();
+    if (userId !== GUEST_USER_ID) {
+        const { error } = await supabase
+            .from("user_exercise_records")
+            .delete()
+            .eq("user_id", userId)
+            .eq("exercise_id", exerciseId);
+        if (error) throw error;
+    }
+    await updateLocalPreference<Record<string, string>>(userId, "recordResets", (current) => ({
+        ...current,
+        [exerciseId]: cutoff,
+    }));
 }

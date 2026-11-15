@@ -4,6 +4,7 @@ import { Pressable, Switch, Text, View } from "react-native";
 import AppInput from "../components/common/AppInput";
 import Card from "../components/common/Card";
 import ScreenContainer from "../components/common/ScreenContainer";
+import ExerciseModelSettings from "../components/exercise/ExerciseModelSettings";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useLanguage } from "../i18n/LanguageProvider";
@@ -30,13 +31,16 @@ export default function SettingsScreen() {
     const userIdRef = useRef<string | null>(null);
     const settingsRevisionRef = useRef(0);
 
-    const applySettings = useCallback((nextSettings: UserSettings, ownerId: string) => {
-        if (userIdRef.current !== ownerId) return;
+    const applySettings = useCallback(
+        (nextSettings: UserSettings, ownerId: string) => {
+            if (userIdRef.current !== ownerId) return;
 
-        settingsRef.current = nextSettings;
-        setSettings(nextSettings);
-        setGlobalTimers(ownerId, nextSettings);
-    }, [setGlobalTimers]);
+            settingsRef.current = nextSettings;
+            setSettings(nextSettings);
+            setGlobalTimers(ownerId, nextSettings);
+        },
+        [setGlobalTimers]
+    );
 
     const fetchSettings = useCallback(async () => {
         if (!user?.id) return;
@@ -230,6 +234,7 @@ export default function SettingsScreen() {
             <ScreenContainer>
                 <Text style={sharedStyles.screenTitle}>{t("settings")}</Text>
                 {appearance}
+                <ExerciseModelSettings />
                 {languageSelector}
                 <Text style={styles.text}>{t("loading")}</Text>
             </ScreenContainer>
@@ -240,6 +245,7 @@ export default function SettingsScreen() {
         <ScreenContainer scroll>
             <Text style={sharedStyles.screenTitle}>{t("settings")}</Text>
             {appearance}
+            <ExerciseModelSettings />
             {languageSelector}
 
             <Card style={styles.settingCard}>

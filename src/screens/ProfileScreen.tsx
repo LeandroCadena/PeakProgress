@@ -46,11 +46,21 @@ export default function ProfileScreen({ navigation }: any) {
                     style={styles.menuContent}
                     onPress={() => navigation.navigate("PersonalInformation")}
                 >
-                    <Text style={styles.menuTitle}>{t("personalInformation")}</Text>
+                    <Text style={styles.menuTitle}>{t("accountDetails")}</Text>
                     <Text style={styles.chevron}>›</Text>
                 </Pressable>
 
                 <Text style={styles.menuSubtitle}>{t("manageAccount")}</Text>
+            </Card>
+
+            <Card style={styles.menuItem}>
+                <Pressable
+                    style={styles.menuContent}
+                    onPress={() => navigation.navigate("BodyProfile")}
+                >
+                    <Text style={styles.menuTitle}>{t("bodyProfile")}</Text>
+                    <Text style={styles.chevron}>›</Text>
+                </Pressable>
             </Card>
 
             <Card style={styles.menuItem}>

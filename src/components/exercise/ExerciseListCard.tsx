@@ -1,11 +1,14 @@
 import { Image, Pressable, Text, View } from "react-native";
 
+import { useBodyProfile } from "../../context/BodyProfileContext";
 import { localizedExerciseText, localizedCatalogLabel } from "../../i18n/exerciseText";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { componentStyles, spacing, typography, useAppTheme, createThemedStyles } from "../../theme";
 import { Exercise } from "../../types/exercise";
 import AppButton from "../common/AppButton";
 import Card from "../common/Card";
+
+import { getExerciseMediaAssets } from "./exerciseMediaAssets";
 
 type Props = {
     exercise: Exercise;
@@ -28,6 +31,8 @@ export default function ExerciseListCard({
     selected = false,
     onSelect,
 }: Props) {
+    const { modelGender } = useBodyProfile();
+    const [cover] = getExerciseMediaAssets(exercise, modelGender).images;
     const { language, t } = useLanguage();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
@@ -39,8 +44,8 @@ export default function ExerciseListCard({
             ]}
         >
             <View style={styles.header}>
-                {exercise.image_url ? (
-                    <Image source={{ uri: exercise.image_url }} style={styles.image} />
+                {cover ? (
+                    <Image source={cover} style={styles.image} />
                 ) : (
                     <View style={styles.imagePlaceholder}>
                         <Text style={styles.placeholderText}>{t("noExerciseImage")}</Text>

@@ -131,7 +131,7 @@ export default function PersonalInformationScreen() {
 
     return (
         <ScreenContainer scroll>
-            <Text style={styles.title}>{t("personalInformation")}</Text>
+            <Text style={styles.title}>{t("accountDetails")}</Text>
 
             <Card style={styles.card}>
                 <View style={styles.cardHeader}>

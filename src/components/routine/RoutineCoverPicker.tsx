@@ -1,22 +1,36 @@
+import type { ReactNode } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { useBodyProfile } from "../../context/BodyProfileContext";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { createThemedStyles, spacing, useAppTheme } from "../../theme";
 import { routineCovers, type RoutineCover } from "../../types/routineCover";
 import AppButton from "../common/AppButton";
 import Card from "../common/Card";
 
-import { routineCoverImages } from "./routineCoverImages";
+import { getRoutineCoverImage } from "./routineCoverImages";
 
 type Props = {
     visible: boolean;
     cover: RoutineCover;
     onSelect: (cover: RoutineCover) => void;
     onClose: () => void;
+    children?: ReactNode;
+    footer?: ReactNode;
+    title?: string;
 };
 
-export default function RoutineCoverPicker({ visible, cover, onSelect, onClose }: Props) {
+export default function RoutineCoverPicker({
+    visible,
+    cover,
+    onSelect,
+    onClose,
+    children,
+    footer,
+    title,
+}: Props) {
     const { t } = useLanguage();
+    const { modelGender } = useBodyProfile();
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
 
@@ -24,8 +38,12 @@ export default function RoutineCoverPicker({ visible, cover, onSelect, onClose }
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
             <View style={styles.backdrop}>
                 <Card style={styles.panel}>
-                    <Text style={sharedStyles.screenTitle}>{t("changeRoutineCover")}</Text>
-                    <ScrollView contentContainerStyle={styles.grid}>
+                    <Text style={sharedStyles.screenTitle}>{title ?? t("changeRoutineCover")}</Text>
+                    {children}
+                    <ScrollView
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.grid}
+                    >
                         {routineCovers.map((option) => (
                             <Pressable
                                 key={option}
@@ -34,11 +52,15 @@ export default function RoutineCoverPicker({ visible, cover, onSelect, onClose }
                                 onPress={() => onSelect(option)}
                                 style={[styles.option, cover === option && styles.selected]}
                             >
-                                <Image source={routineCoverImages[option]} style={styles.image} />
+                                <Image
+                                    source={getRoutineCoverImage(option, modelGender)}
+                                    style={styles.image}
+                                />
                                 <Text style={styles.label}>{t(`cover_${option}`)}</Text>
                             </Pressable>
                         ))}
                     </ScrollView>
+                    {footer}
                     <AppButton title={t("cancel")} onPress={onClose} variant="secondary" />
                 </Card>
             </View>

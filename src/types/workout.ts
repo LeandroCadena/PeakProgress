@@ -25,5 +25,6 @@ export type WorkoutSessionSet = {
     weight: number;
     is_completed: boolean;
     is_pr: boolean;
+    record_at?: string;
     created_at: string;
 };
