@@ -1,5 +1,6 @@
+import { Image, type ImageContentPosition } from "expo-image";
 import type { ReactNode } from "react";
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useBodyProfile } from "../../context/BodyProfileContext";
 import { useLanguage } from "../../i18n/LanguageProvider";
@@ -9,6 +10,20 @@ import AppButton from "../common/AppButton";
 import Card from "../common/Card";
 
 import { getRoutineCoverImage } from "./routineCoverImages";
+
+const coverFocus: Record<RoutineCover, ImageContentPosition> = {
+    chest: { top: "23%" },
+    back: { top: "26%" },
+    legs: { top: "82%" },
+    shoulders: { top: "14%" },
+    arms: { top: "16%" },
+    core: { top: "44%" },
+    fullBody: "center",
+    chestTriceps: { top: "27%" },
+    backTriceps: { top: "28%" },
+    chestBiceps: { top: "15%" },
+    legsShoulders: "center",
+};
 
 type Props = {
     visible: boolean;
@@ -54,6 +69,12 @@ export default function RoutineCoverPicker({
                             >
                                 <Image
                                     source={getRoutineCoverImage(option, modelGender)}
+                                    contentFit={
+                                        option === "fullBody" || option === "legsShoulders"
+                                            ? "contain"
+                                            : "cover"
+                                    }
+                                    contentPosition={coverFocus[option]}
                                     style={styles.image}
                                 />
                                 <Text style={styles.label}>{t(`cover_${option}`)}</Text>
@@ -90,6 +111,6 @@ const getStyles = createThemedStyles((colors) => ({
         overflow: "hidden",
     },
     selected: { borderColor: colors.primary },
-    image: { width: "100%", height: 72 },
+    image: { width: "100%", aspectRatio: 1.5, backgroundColor: colors.inputBackground },
     label: { color: colors.text, padding: spacing.xs, textAlign: "center" },
 }));

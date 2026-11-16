@@ -56,7 +56,7 @@ export default function RoutineCard({
                     <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={t("editRoutine")}
-                        style={styles.button}
+                        style={[styles.button, styles.edit]}
                         onPress={onEdit}
                     >
                         <Ionicons name="pencil-outline" size={22} color={colors.text} />
@@ -105,6 +105,11 @@ const getStyles = createThemedStyles((colors) => ({
         borderRadius: componentStyles.buttonRadius,
         alignItems: "center",
         justifyContent: "center",
+    },
+    edit: {
+        borderWidth: 1,
+        borderColor: colors.cardBorder,
+        backgroundColor: colors.inputBackground,
     },
     start: { backgroundColor: colors.primary },
     disabled: {

@@ -1,4 +1,7 @@
-import { Text, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState } from "react";
+import { Text, Pressable, View } from "react-native";
 
 import AppButton from "../components/common/AppButton";
 import Card from "../components/common/Card";
@@ -6,6 +9,7 @@ import ScreenContainer from "../components/common/ScreenContainer";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useLanguage } from "../i18n/LanguageProvider";
+import { getProfile } from "../services/profileService";
 import { spacing, typography, useAppTheme, createThemedStyles } from "../theme";
 
 export default function ProfileScreen({ navigation }: any) {
@@ -13,79 +17,85 @@ export default function ProfileScreen({ navigation }: any) {
     const { colors, sharedStyles } = useAppTheme();
     const styles = getStyles(colors);
     const { showToast } = useToast();
-    const { session, signOut } = useAuth();
+    const { session, signOut, user } = useAuth();
+    const userId = user.id;
+    const [profile, setProfile] = useState<{ userId: string; name: string }>();
+    const metadataName: unknown = session?.user.user_metadata?.full_name;
+    const displayName =
+        (profile?.userId === userId && profile.name) ||
+        (typeof metadataName === "string" && metadataName.trim()) ||
+        session?.user.email;
+
+    useFocusEffect(
+        useCallback(() => {
+            if (!session) return;
+
+            let active = true;
+            void getProfile(userId)
+                .then((data) => {
+                    if (active) setProfile({ userId, name: data?.full_name?.trim() ?? "" });
+                })
+                .catch(() => {
+                    // Keep showing the session identity when the profile is unavailable.
+                });
+            return () => {
+                active = false;
+            };
+        }, [session, userId])
+    );
+
+    function renderLink(screen: string, title: string, subtitle?: string) {
+        return (
+            <Pressable
+                accessibilityRole="button"
+                style={styles.menuItem}
+                onPress={() => navigation.navigate(screen)}
+            >
+                <Card style={styles.menuContent}>
+                    <View style={styles.menuText}>
+                        <Text style={styles.menuTitle}>{title}</Text>
+                        {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+                </Card>
+            </Pressable>
+        );
+    }
 
     return (
-        <ScreenContainer>
+        <ScreenContainer scroll>
             <Text style={styles.title}>{t("profile")}</Text>
 
             <Card style={styles.profileCard}>
                 <Text style={sharedStyles.screenSubtitle}>
-                    {t(session ? "athlete" : "guestMode")}
+                    {session ? displayName || t("account") : t("guestMode")}
                 </Text>
-                <Text style={styles.profileSubtitle}>
-                    {t(session ? "profileDescription" : "guestDescription")}
-                </Text>
+                {session ? (
+                    session.user.email &&
+                    session.user.email !== displayName && (
+                        <Text style={styles.profileSubtitle}>{session.user.email}</Text>
+                    )
+                ) : (
+                    <>
+                        <Text style={styles.profileSubtitle}>{t("guestDescription")}</Text>
+                        <AppButton
+                            title={t("login")}
+                            onPress={() => navigation.navigate("Login")}
+                            style={styles.loginButton}
+                        />
+                    </>
+                )}
             </Card>
 
-            <Text style={sharedStyles.screenTitle}>{t("account")}</Text>
-            {!session && (
-                <Card style={styles.menuItem}>
-                    <Pressable
-                        style={styles.menuContent}
-                        onPress={() => navigation.navigate("Login")}
-                    >
-                        <Text style={styles.menuTitle}>{t("login")}</Text>
-                        <Text style={styles.chevron}>›</Text>
-                    </Pressable>
-                </Card>
-            )}
+            <Text style={sharedStyles.screenTitle}>{t("personalInformation")}</Text>
+            {renderLink("PersonalInformation", t("accountDetails"), t("manageAccount"))}
+            {renderLink("BodyProfile", t("bodyProfile"), t("bodyProfileSummary"))}
 
-            <Card style={styles.menuItem}>
-                <Pressable
-                    style={styles.menuContent}
-                    onPress={() => navigation.navigate("PersonalInformation")}
-                >
-                    <Text style={styles.menuTitle}>{t("accountDetails")}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                </Pressable>
+            <Text style={sharedStyles.screenTitle}>{t("profileActivity")}</Text>
+            {renderLink("History", t("history"), t("completedWorkouts"))}
 
-                <Text style={styles.menuSubtitle}>{t("manageAccount")}</Text>
-            </Card>
-
-            <Card style={styles.menuItem}>
-                <Pressable
-                    style={styles.menuContent}
-                    onPress={() => navigation.navigate("BodyProfile")}
-                >
-                    <Text style={styles.menuTitle}>{t("bodyProfile")}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                </Pressable>
-            </Card>
-
-            <Card style={styles.menuItem}>
-                <Pressable
-                    style={styles.menuContent}
-                    onPress={() => navigation.navigate("History")}
-                >
-                    <Text style={styles.menuTitle}>{t("history")}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                </Pressable>
-
-                <Text style={styles.menuSubtitle}>{t("completedWorkouts")}</Text>
-            </Card>
-
-            <Card style={styles.menuItem}>
-                <Pressable
-                    style={styles.menuContent}
-                    onPress={() => navigation.navigate("Settings")}
-                >
-                    <Text style={styles.menuTitle}>{t("settings")}</Text>
-                    <Text style={styles.chevron}>›</Text>
-                </Pressable>
-
-                <Text style={styles.menuSubtitle}>{t("appPreferences")}</Text>
-            </Card>
+            <Text style={sharedStyles.screenTitle}>{t("profilePreferences")}</Text>
+            {renderLink("Settings", t("settings"), t("appPreferences"))}
 
             {session && (
                 <AppButton
@@ -123,8 +133,9 @@ const getStyles = createThemedStyles((colors) => ({
     menuContent: {
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
+        gap: spacing.sm,
     },
+    menuText: { flex: 1 },
     menuTitle: {
         color: colors.text,
         fontSize: typography.body,
@@ -134,11 +145,7 @@ const getStyles = createThemedStyles((colors) => ({
         color: colors.textSecondary,
         marginTop: spacing.xs,
     },
-    chevron: {
-        color: colors.textSecondary,
-        fontSize: 24,
-        fontWeight: typography.weightBold,
-    },
+    loginButton: { marginTop: spacing.md },
     logoutButton: {
         marginTop: spacing.lg,
     },
