@@ -1,7 +1,7 @@
 import { RouteProp, useRoute } from "@react-navigation/native";
-import { Image as AnimatedImage } from "expo-image";
+import { Image as ExerciseImage } from "expo-image";
 import { useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import Card from "../components/common/Card";
 import EmptyStateCard from "../components/common/EmptyStateCard";
@@ -87,30 +87,36 @@ export default function ExerciseDetailScreen() {
 
     return (
         <ScreenContainer scroll>
-            {images.length === 1 ? (
-                <Image source={images[0]} style={styles.image} />
-            ) : images.length > 1 ? (
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator
-                    contentContainerStyle={{ gap: spacing.sm }}
-                >
-                    {images.map((source, index) => (
-                        <Image key={index} source={source} style={[styles.image, { width: 240 }]} />
-                    ))}
-                </ScrollView>
-            ) : (
-                <View style={styles.imagePlaceholder}>
-                    <Text style={styles.placeholderText}>{t("noExerciseImage")}</Text>
+            <Card style={[styles.infoCard, styles.header]}>
+                {images[0] ? (
+                    <ExerciseImage source={images[0]} style={styles.thumbnail} contentFit="contain" />
+                ) : (
+                    <View style={[styles.thumbnail, styles.imagePlaceholder]}>
+                        <Text style={styles.placeholderText}>{t("noExerciseImage")}</Text>
+                    </View>
+                )}
+                <View style={styles.headerText}>
+                    <Text style={styles.title}>{name}</Text>
+                    <Text style={styles.meta}>
+                        {localizedCatalogLabel(exercise.difficulty, language) ?? t("noDifficulty")}
+                    </Text>
+                    <Text style={styles.meta}>
+                        {localizedCatalogLabel(exercise.equipment, language) ?? t("noEquipment")}
+                    </Text>
                 </View>
-            )}
+            </Card>
 
-            <Text style={styles.title}>{name}</Text>
-
-            <Text style={styles.meta}>
-                {localizedCatalogLabel(exercise.equipment, language) ?? t("noEquipment")} ·{" "}
-                {localizedCatalogLabel(exercise.difficulty, language) ?? t("noDifficulty")}
-            </Text>
+            {animation || instructions ? (
+                <Card style={styles.infoCard}>
+                    <Text style={sharedStyles.screenTitle}>{t("execution")}</Text>
+                    {animation ? (
+                        <ExerciseImage source={animation} style={styles.animation} contentFit="contain" />
+                    ) : null}
+                    {instructions ? (
+                        <Text style={[styles.text, styles.instructions]}>{instructions}</Text>
+                    ) : null}
+                </Card>
+            ) : null}
 
             <Card style={styles.infoCard}>
                 <Text style={sharedStyles.screenTitle}>{t("muscles")}</Text>
@@ -124,28 +130,10 @@ export default function ExerciseDetailScreen() {
                 </Card>
             ) : null}
 
-            {instructions ? (
-                <Card style={styles.infoCard}>
-                    <Text style={sharedStyles.screenTitle}>{t("instructions")}</Text>
-                    <Text style={styles.text}>{instructions}</Text>
-                </Card>
-            ) : null}
-
             {tips ? (
                 <Card style={styles.infoCard}>
                     <Text style={sharedStyles.screenTitle}>{t("tips")}</Text>
                     <Text style={styles.text}>{tips}</Text>
-                </Card>
-            ) : null}
-
-            {animation ? (
-                <Card style={styles.infoCard}>
-                    <Text style={sharedStyles.screenTitle}>{t("execution")}</Text>
-                    <AnimatedImage
-                        source={animation}
-                        style={styles.animation}
-                        contentFit="contain"
-                    />
                 </Card>
             ) : null}
         </ScreenContainer>
@@ -153,24 +141,28 @@ export default function ExerciseDetailScreen() {
 }
 
 const getStyles = createThemedStyles((colors) => ({
-    image: {
-        width: "100%",
-        height: 220,
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+    },
+    headerText: {
+        flex: 1,
+        minWidth: 0,
+    },
+    thumbnail: {
+        width: 96,
+        height: 96,
         borderRadius: componentStyles.cardRadius,
-        marginBottom: spacing.lg,
         backgroundColor: colors.card,
     },
     imagePlaceholder: {
-        height: 220,
-        borderRadius: componentStyles.cardRadius,
-        backgroundColor: colors.card,
-        borderWidth: componentStyles.borderWidth,
-        borderColor: colors.cardBorder,
         alignItems: "center",
         justifyContent: "center",
-        marginBottom: spacing.lg,
+        padding: spacing.xs,
     },
     placeholderText: {
+        textAlign: "center",
         color: colors.textSecondary,
     },
     title: {
@@ -181,7 +173,6 @@ const getStyles = createThemedStyles((colors) => ({
     meta: {
         color: colors.textSecondary,
         marginTop: spacing.xs,
-        marginBottom: spacing.lg,
     },
     infoCard: {
         marginBottom: spacing.md,
@@ -190,9 +181,12 @@ const getStyles = createThemedStyles((colors) => ({
         color: colors.textSecondary,
         lineHeight: 22,
     },
+    instructions: {
+        marginTop: spacing.sm,
+    },
     animation: {
         width: "100%",
-        height: 220,
+        aspectRatio: 1,
         borderRadius: componentStyles.cardRadius,
         marginTop: spacing.sm,
         backgroundColor: colors.card,
