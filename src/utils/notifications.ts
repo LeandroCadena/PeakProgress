@@ -1,10 +1,13 @@
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
+import { AppState, Platform, Vibration } from "react-native";
 
 import { messages, type Language } from "../i18n/messages";
 
+import { playTimerFinishedSound } from "./sounds";
+
 const REST_NOTIFICATION_ID = "rest-finished";
 const REST_NOTIFICATION_CHANNEL_ID = "workout-rest";
+const REST_VIBRATION_PATTERN = [0, 250, 250, 250];
 
 let notificationsEnabled = true;
 let restNotificationQueue: Promise<void> = Promise.resolve();
@@ -22,13 +25,43 @@ function enqueueRestNotificationOperation<T>(operation: () => Promise<T>): Promi
 }
 
 Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-    }),
+    handleNotification: async (notification) => {
+        const { data } = notification.request.content;
+        const isForegroundRest =
+            data?.type === REST_NOTIFICATION_ID && AppState.currentState === "active";
+
+        if (isForegroundRest) {
+            if (typeof data.endAt === "number") {
+                void playTimerFinishedSound(data.endAt);
+            }
+
+            if (Platform.OS === "android" && notificationsEnabled) {
+                void vibrateForForegroundRest();
+            }
+        }
+
+        return {
+            shouldShowBanner: true,
+            shouldShowList: true,
+            shouldPlaySound: !isForegroundRest,
+            shouldSetBadge: false,
+        };
+    },
 });
+
+async function vibrateForForegroundRest() {
+    try {
+        const channel = await Notifications.getNotificationChannelAsync(
+            REST_NOTIFICATION_CHANNEL_ID
+        );
+        // Expo suppresses vibration along with the system sound in the foreground.
+        if (channel?.enableVibrate && notificationsEnabled && AppState.currentState === "active") {
+            Vibration.vibrate(channel.vibrationPattern ?? REST_VIBRATION_PATTERN);
+        }
+    } catch (error) {
+        console.warn("Unable to vibrate for the rest timer", error);
+    }
+}
 
 export function setNotificationsEnabled(value: boolean) {
     notificationsEnabled = value;
@@ -41,7 +74,7 @@ async function configureNotificationChannel(language: Language) {
         name: messages[language].restChannel,
         description: messages[language].restChannelDescription,
         importance: Notifications.AndroidImportance.HIGH,
-        vibrationPattern: [0, 250, 250, 250],
+        vibrationPattern: REST_VIBRATION_PATTERN,
     });
 }
 
@@ -101,7 +134,8 @@ export async function scheduleRestFinishedNotification(endAt: number, language: 
                 body: messages[language].nextSetTime,
                 sound: true,
                 data: {
-                    type: "rest-finished",
+                    type: REST_NOTIFICATION_ID,
+                    endAt,
                 },
             },
             trigger: {

@@ -17,8 +17,9 @@ import { WorkoutSessionExercise, WorkoutSessionSet } from "../types/workout";
 import {
     cancelRestFinishedNotification,
     scheduleRestFinishedNotification,
+    setNotificationsEnabled,
 } from "../utils/notifications";
-import { playPersonalRecordSound } from "../utils/sounds";
+import { playPersonalRecordSound, playTimerFinishedSound, setSoundsEnabled } from "../utils/sounds";
 
 type WorkoutFinishResult = {
     updateRoutineAfterWorkout: boolean;
@@ -202,11 +203,12 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
         if (!user?.id) return;
 
         const ownerId = user.id;
+        const sessionKey = activeSessionKeyRef.current;
 
         try {
             const settings = await getUserSettings(ownerId);
 
-            if (!isScreenFocusedRef.current) return;
+            if (!isScreenFocusedRef.current || activeSessionKeyRef.current !== sessionKey) return;
 
             const currentSettings = useSettingsStore.getState();
 
@@ -214,6 +216,8 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
                 return;
             }
 
+            setSoundsEnabled(settings.sounds_enabled);
+            setNotificationsEnabled(settings.notifications_enabled);
             useSettingsStore.getState().setGlobalTimers(ownerId, settings);
         } catch (error: unknown) {
             if (isScreenFocusedRef.current) {
@@ -241,7 +245,7 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
     useEffect(() => {
         if (!timerRunning || !restEndAt) return;
 
-        const intervalId = setInterval(async () => {
+        const intervalId = setInterval(() => {
             const remainingSeconds = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
 
             setTimer(remainingSeconds);
@@ -255,9 +259,7 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
                     lastTimerDuration,
                 });
 
-                // if (isScreenFocusedRef.current) {
-                //     playTimerFinishedSound();
-                // }
+                void playTimerFinishedSound(restEndAt);
             }
         }, 1000);
 
@@ -382,7 +384,7 @@ export function useWorkoutSession({ sessionId, routineId, routineName, onFinish 
         });
 
         if (nextCompletedValue && isPersonalRecord) {
-            playPersonalRecordSound();
+            void playPersonalRecordSound();
         }
 
         if (nextCompletedValue) {

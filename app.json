@@ -17,6 +17,7 @@
                 "monochromeImage": "./assets/android-icon-monochrome.png"
             },
             "predictiveBackGestureEnabled": false,
+            "permissions": ["android.permission.VIBRATE"],
             "package": "com.leandrocadena.gymtime"
         },
         "web": {
